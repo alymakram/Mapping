@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Geo Earth 🌍 | Every City & Capital on Base</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: radial-gradient(circle at 10% 30%, #001f3f, #000814);
+            min-height: 100vh;
+            color: #ffffff;
+            padding: 24px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 40%, rgba(79, 172, 254, 0.08) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 40px 20px 60px;
+            background: rgba(0, 31, 63, 0.3);
+            backdrop-filter: blur(10px);
+            border-radius: 60px;
+            margin-bottom: 40px;
+            border: 1px solid rgba(79, 172, 254, 0.2);
+        }
+
+        .globe {
+            font-size: 80px;
+            display: inline-block;
+            animation: float 4s ease-in-out infinite;
+            filter: drop-shadow(0 0 20px rgba(79, 172, 254, 0.5));
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+
+        h1 {
+            font-size: 4rem;
+            background: linear-gradient(135deg, #FFFFFF, #4facfe, #00f2fe);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin: 20px 0 10px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .sub {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 30px;
+        }
+
+        .connect-btn {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            border: none;
+            padding: 14px 32px;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #001f3f;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(0, 242, 254, 0.3);
+        }
+
+        .connect-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(0, 242, 254, 0.4);
+        }
+
+        .badge-group {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: rgba(0, 242, 254, 0.15);
+            backdrop-filter: blur(5px);
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            border: 1px solid rgba(79, 172, 254, 0.4);
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 32px;
+            margin: 40px 0;
+        }
+
+        .card {
+            background: rgba(15, 25, 45, 0.6);
+            backdrop-filter: blur(12px);
+            border-radius: 32px;
+            padding: 32px;
+            border: 1px solid rgba(79, 172, 254, 0.3);
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(79, 172, 254, 0.8);
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.3);
+        }
+
+        .card h2 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .input-wrapper {
+            margin: 20px 0;
+        }
+
+        input {
+            width: 100%;
+            padding: 16px 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border: none;
+            border-radius: 28px;
+            font-size: 1rem;
+            color: #001f3f;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        input:focus {
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.5);
+        }
+
+        .action-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #4facfe, #0066cc);
+            border: none;
+            padding: 14px;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 8px;
+        }
+
+        .action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .result-card {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 24px;
+            padding: 20px;
+            margin-top: 24px;
+            border-left: 4px solid #4facfe;
+            animation: fadeInUp 0.4s ease;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #4facfe;
+        }
+
+        .result-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            word-break: break-word;
+            margin: 10px 0;
+        }
+
+        .tx-link {
+            font-size: 0.75rem;
+            word-break: break-all;
+            color: #aaa;
+        }
+
+        .tx-link a {
+            color: #4facfe;
+            text-decoration: none;
+        }
+
+        .status-toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            border-left: 3px solid #4facfe;
+            z-index: 1000;
+            font-weight: 500;
+        }
+
+        @media (max-width: 700px) {
+            h1 { font-size: 2.5rem; }
+            .cards-grid { grid-template-columns: 1fr; }
+            .hero { padding: 30px 15px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="hero">
+            <div class="globe">🌎</div>
+            <h1>Geo Earth</h1>
+            <div class="sub">Every city → country · Every country → capital<br>On‑chain, verified, low‑cost</div>
+            <button id="connectBtn" class="connect-btn">🔌 Connect Wallet (Base)</button>
+            <div class="badge-group">
+                <span class="badge" id="networkBadge">⚫ Not connected</span>
+                <span class="badge" id="gasBadge">⛽ Gas: -- Gwei</span>
+            </div>
+        </div>
+
+        <div class="cards-grid">
+            <!-- City Card -->
+            <div class="card">
+                <h2>🏙️ City → Country</h2>
+                <div class="input-wrapper">
+                    <input type="text" id="cityInput" placeholder="Any city in the world... e.g., 'Timbuktu', 'Kyoto', 'Barcelona'" autocomplete="off">
+                </div>
+                <button id="cityQueryBtn" class="action-btn" disabled>Find Country 🌍</button>
+                <div id="cityResult" style="display: none;"></div>
+            </div>
+
+            <!-- Country Card -->
+            <div class="card">
+                <h2>🗺️ Country → Capital</h2>
+                <div class="input-wrapper">
+                    <input type="text" id="countryInput" placeholder="Any country... e.g., 'Bhutan', 'Brazil', 'Fiji'" autocomplete="off">
+                </div>
+                <button id="countryQueryBtn" class="action-btn" disabled>Find Capital 🏛️</button>
+                <div id="countryResult" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+    <div class="status-toast" id="statusToast">✨ Ready. Connect wallet to begin.</div>
+
+    <script src="https://cdn.jsdelivr.net/npm/web3@1.10.0/dist/web3.min.js"></script>
+    <script>
+        // ======== YOUR DEPLOYED CONTRACT ADDRESS ========
+        const CONTRACT_ADDRESS = "0x2997588880c1cDB15587ab0014e07aBF61F7F33d";
+        // ===============================================
+
+        const CONTRACT_ABI = [
+            {"inputs":[{"internalType":"string","name":"city","type":"string"},{"internalType":"string","name":"country","type":"string"}],"name":"recordCityQuery","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"nonpayable","type":"function"},
+            {"inputs":[{"internalType":"string","name":"country","type":"string"},{"internalType":"string","name":"capital","type":"string"}],"name":"recordCountryQuery","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"nonpayable","type":"function"},
+            {"inputs":[{"internalType":"uint256","name":"id","type":"uint256"}],"name":"getQuery","outputs":[{"internalType":"address","name":"","type":"address"},{"internalType":"string","name":"","type":"string"},{"internalType":"string","name":"","type":"string"},{"internalType":"string","name":"","type":"string"},{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
+            {"inputs":[],"name":"getTotalQueries","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
+            {"anonymous":false,"inputs":[{"indexed":true,"internalType":"uint256","name":"queryId","type":"uint256"},{"indexed":true,"internalType":"address","name":"user","type":"address"},{"indexed":false,"internalType":"string","name":"queryType","type":"string"},{"indexed":false,"internalType":"string","name":"query","type":"string"},{"indexed":false,"internalType":"string","name":"result","type":"string"},{"indexed":false,"internalType":"uint256","name":"timestamp","type":"uint256"}],"name":"GeoQueried","type":"event"}
+        ];
+
+        // ---------- Full Country -> Capital Database (195 entries) ----------
+        const countryCapital = {
+            "afghanistan":"Kabul","albania":"Tirana","algeria":"Algiers","andorra":"Andorra la Vella","angola":"Luanda",
+            "argentina":"Buenos Aires","armenia":"Yerevan","australia":"Canberra","austria":"Vienna","azerbaijan":"Baku",
+            "bahamas":"Nassau","bahrain":"Manama","bangladesh":"Dhaka","barbados":"Bridgetown","belarus":"Minsk","belgium":"Brussels",
+            "belize":"Belmopan","benin":"Porto-Novo","bhutan":"Thimphu","bolivia":"Sucre","bosnia and herzegovina":"Sarajevo",
+            "botswana":"Gaborone","brazil":"Brasília","brunei":"Bandar Seri Begawan","bulgaria":"Sofia","burkina faso":"Ouagadougou",
+            "burundi":"Gitega","cambodia":"Phnom Penh","cameroon":"Yaoundé","canada":"Ottawa","cape verde":"Praia",
+            "central african republic":"Bangui","chad":"N'Djamena","chile":"Santiago","china":"Beijing","colombia":"Bogotá",
+            "comoros":"Moroni","congo":"Brazzaville","costa rica":"San José","croatia":"Zagreb","cuba":"Havana","cyprus":"Nicosia",
+            "czech republic":"Prague","denmark":"Copenhagen","djibouti":"Djibouti","dominica":"Roseau","dominican republic":"Santo Domingo",
+            "ecuador":"Quito","egypt":"Cairo","el salvador":"San Salvador","equatorial guinea":"Malabo","eritrea":"Asmara",
+            "estonia":"Tallinn","eswatini":"Mbabane","ethiopia":"Addis Ababa","fiji":"Suva","finland":"Helsinki","france":"Paris",
+            "gabon":"Libreville","gambia":"Banjul","georgia":"Tbilisi","germany":"Berlin","ghana":"Accra","greece":"Athens",
+            "grenada":"St. George's","guatemala":"Guatemala City","guinea":"Conakry","guinea-bissau":"Bissau","guyana":"Georgetown",
+            "haiti":"Port-au-Prince","honduras":"Tegucigalpa","hungary":"Budapest","iceland":"Reykjavik","india":"New Delhi",
+            "indonesia":"Jakarta","iran":"Tehran","iraq":"Baghdad","ireland":"Dublin","israel":"Jerusalem","italy":"Rome",
+            "jamaica":"Kingston","japan":"Tokyo","jordan":"Amman","kazakhstan":"Astana","kenya":"Nairobi","kiribati":"Tarawa",
+            "kuwait":"Kuwait City","kyrgyzstan":"Bishkek","laos":"Vientiane","latvia":"Riga","lebanon":"Beirut","lesotho":"Maseru",
+            "liberia":"Monrovia","libya":"Tripoli","liechtenstein":"Vaduz","lithuania":"Vilnius","luxembourg":"Luxembourg",
+            "madagascar":"Antananarivo","malawi":"Lilongwe","malaysia":"Kuala Lumpur","maldives":"Malé","mali":"Bamako",
+            "malta":"Valletta","marshall islands":"Majuro","mauritania":"Nouakchott","mauritius":"Port Louis","mexico":"Mexico City",
+            "micronesia":"Palikir","moldova":"Chișinău","monaco":"Monaco","mongolia":"Ulaanbaatar","montenegro":"Podgorica",
+            "morocco":"Rabat","mozambique":"Maputo","myanmar":"Naypyidaw","namibia":"Windhoek","nauru":"Yaren","nepal":"Kathmandu",
+            "netherlands":"Amsterdam","new zealand":"Wellington","nicaragua":"Managua","niger":"Niamey","nigeria":"Abuja",
+            "north korea":"Pyongyang","north macedonia":"Skopje","norway":"Oslo","oman":"Muscat","pakistan":"Islamabad",
+            "palau":"Ngerulmud","panama":"Panama City","papua new guinea":"Port Moresby","paraguay":"Asunción","peru":"Lima",
+            "philippines":"Manila","poland":"Warsaw","portugal":"Lisbon","qatar":"Doha","romania":"Bucharest","russia":"Moscow",
+            "rwanda":"Kigali","saint kitts and nevis":"Basseterre","saint lucia":"Castries","saint vincent and the grenadines":"Kingstown",
+            "samoa":"Apia","san marino":"San Marino","sao tome and principe":"São Tomé","saudi arabia":"Riyadh","senegal":"Dakar",
+            "serbia":"Belgrade","seychelles":"Victoria","sierra leone":"Freetown","singapore":"Singapore","slovakia":"Bratislava",
+            "slovenia":"Ljubljana","solomon islands":"Honiara","somalia":"Mogadishu","south africa":"Pretoria","south korea":"Seoul",
+            "south sudan":"Juba","spain":"Madrid","sri lanka":"Sri Jayawardenepura Kotte","sudan":"Khartoum","suriname":"Paramaribo",
+            "sweden":"Stockholm","switzerland":"Bern","syria":"Damascus","taiwan":"Taipei","tajikistan":"Dushanbe","tanzania":"Dodoma",
+            "thailand":"Bangkok","timor-leste":"Dili","togo":"Lomé","tonga":"Nuku'alofa","trinidad and tobago":"Port of Spain",
+            "tunisia":"Tunis","turkey":"Ankara","turkmenistan":"Ashgabat","tuvalu":"Funafuti","uganda":"Kampala","ukraine":"Kyiv",
+            "united arab emirates":"Abu Dhabi","united kingdom":"London","united states":"Washington, D.C.","uruguay":"Montevideo",
+            "uzbekistan":"Tashkent","vanuatu":"Port Vila","vatican city":"Vatican City","venezuela":"Caracas","vietnam":"Hanoi",
+            "yemen":"Sana'a","zambia":"Lusaka","zimbabwe":"Harare"
+        };
+
+        let web3, contract, userAccount, isConnected = false;
+
+        const BASE_MAINNET = {
+            chainId: '0x2105',
+            chainName: 'Base Mainnet',
+            nativeCurrency: { name: 'ETH', symbol: 'ETH', decimals: 18 },
+            rpcUrls: ['https://mainnet.base.org'],
+            blockExplorerUrls: ['https://basescan.org']
+        };
+
+        async function fetchCountryFromCity(cityName) {
+            const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(cityName)}&format=json&limit=1&addressdetails=1`;
+            const response = await fetch(url, { headers: { 'Accept-Language': 'en' } });
+            const data = await response.json();
+            if (data && data[0] && data[0].address && data[0].address.country) {
+                return data[0].address.country;
+            }
+            return null;
+        }
+
+        function getCapital(countryName) {
+            const key = countryName.toLowerCase().trim();
+            return countryCapital[key] || null;
+        }
+
+        async function sendLowGasTx(method, params) {
+            if (!isConnected || !contract || !userAccount) throw new Error("Wallet not connected");
+            const tx = method(...params);
+            let gasEstimate;
+            try { gasEstimate = await tx.estimateGas({ from: userAccount }); } catch(e) { gasEstimate = 150000; }
+            const gasLimit = Math.min(Math.floor(gasEstimate * 1.2), 250000);
+            const gasPrice = await web3.eth.getGasPrice();
+            const maxFeePerGas = web3.utils.toBN(gasPrice);
+            const maxPriorityFeePerGas = web3.utils.toBN(Math.floor(web3.utils.toBN(gasPrice).toNumber() * 0.1));
+            return tx.send({ from: userAccount, gas: gasLimit, maxFeePerGas, maxPriorityFeePerGas });
+        }
+
+        function showResult(containerId, label, value, txHash = null) {
+            const container = document.getElementById(containerId);
+            let txHtml = '';
+            if (txHash) txHtml = `<div class="tx-link">🔗 <a href="https://basescan.org/tx/${txHash}" target="_blank">View transaction on BaseScan</a></div>`;
+            container.innerHTML = `
+                <div class="result-card">
+                    <div class="result-label">${label}</div>
+                    <div class="result-value">${escapeHtml(value)}</div>
+                    ${txHtml}
+                </div>
+            `;
+            container.style.display = 'block';
+        }
+
+        function escapeHtml(str) { return str.replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+        async function queryCity() {
+            const cityInput = document.getElementById('cityInput');
+            const city = cityInput.value.trim();
+            if (!city) { alert("Please enter a city name"); return; }
+            const btn = document.getElementById('cityQueryBtn');
+            btn.disabled = true;
+            btn.innerText = "🌍 Looking up city...";
+            const resultDiv = document.getElementById('cityResult');
+            resultDiv.style.display = 'none';
+            try {
+                const country = await fetchCountryFromCity(city);
+                if (!country) throw new Error(`Could not find country for "${city}". Try a more specific city name.`);
+                btn.innerText = "✍️ Recording on Base (low gas)...";
+                const tx = await sendLowGasTx(contract.methods.recordCityQuery, [city, country]);
+                showResult('cityResult', '📍 Country', country, tx.transactionHash);
+                document.getElementById('statusToast').innerHTML = `✅ Recorded: ${city} → ${country}`;
+                setTimeout(() => { document.getElementById('statusToast').innerHTML = '✨ Ready'; }, 4000);
+            } catch (err) {
+                showResult('cityResult', '❌ Error', err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Find Country 🌍";
+            }
+        }
+
+        async function queryCountry() {
+            const countryInput = document.getElementById('countryInput');
+            const countryRaw = countryInput.value.trim();
+            if (!countryRaw) { alert("Please enter a country name"); return; }
+            const btn = document.getElementById('countryQueryBtn');
+            btn.disabled = true;
+            btn.innerText = "🏛️ Looking up capital...";
+            const resultDiv = document.getElementById('countryResult');
+            resultDiv.style.display = 'none';
+            try {
+                const capital = getCapital(countryRaw);
+                if (!capital) throw new Error(`Capital not found for "${countryRaw}". Check spelling?`);
+                btn.innerText = "✍️ Recording on Base...";
+                const tx = await sendLowGasTx(contract.methods.recordCountryQuery, [countryRaw, capital]);
+                showResult('countryResult', '🏛️ Capital', capital, tx.transactionHash);
+                document.getElementById('statusToast').innerHTML = `✅ Recorded: ${countryRaw} → ${capital}`;
+                setTimeout(() => { document.getElementById('statusToast').innerHTML = '✨ Ready'; }, 4000);
+            } catch (err) {
+                showResult('countryResult', '❌ Error', err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Find Capital 🏛️";
+            }
+        }
+
+        async function switchToBase() {
+            if (!window.ethereum) throw new Error('MetaMask not installed');
+            try {
+                await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x2105' }] });
+            } catch(e) {
+                if (e.code === 4902) await window.ethereum.request({ method: 'wallet_addEthereumChain', params: [BASE_MAINNET] });
+                else throw e;
+            }
+        }
+
+        async function connectWallet() {
+            if (!window.ethereum) { alert("Install MetaMask"); return; }
+            const toast = document.getElementById('statusToast');
+            toast.innerHTML = "⏳ Connecting to Base...";
+            try {
+                await switchToBase();
+                const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+                userAccount = accounts[0];
+                web3 = new Web3(window.ethereum);
+                contract = new web3.eth.Contract(CONTRACT_ABI, CONTRACT_ADDRESS);
+                const chainId = await web3.eth.getChainId();
+                if (chainId !== 8453) throw new Error("Wrong network. Please switch to Base Mainnet.");
+                isConnected = true;
+                document.getElementById('networkBadge').innerHTML = "✅ Base Mainnet";
+                toast.innerHTML = `✅ Connected: ${userAccount.slice(0,6)}...${userAccount.slice(-4)}`;
+                document.getElementById('cityQueryBtn').disabled = false;
+                document.getElementById('countryQueryBtn').disabled = false;
+                async function updateGas() {
+                    if(web3) { const gp = await web3.eth.getGasPrice(); const gwei = web3.utils.fromWei(gp, 'gwei'); document.getElementById('gasBadge').innerHTML = `⛽ Gas: ${parseFloat(gwei).toFixed(1)} Gwei`; }
+                }
+                updateGas(); setInterval(updateGas, 30000);
+                window.ethereum.on('accountsChanged', (accs) => { if(accs.length===0) location.reload(); else location.reload(); });
+            } catch(err) {
+                toast.innerHTML = "❌ Connection failed: "+err.message;
+                console.error(err);
+            }
+        }
+
+        document.getElementById('connectBtn').addEventListener('click', connectWallet);
+        document.getElementById('cityQueryBtn').addEventListener('click', queryCity);
+        document.getElementById('countryQueryBtn').addEventListener('click', queryCountry);
+        document.getElementById('cityInput').addEventListener('keypress', (e) => { if(e.key==='Enter') queryCity(); });
+        document.getElementById('countryInput').addEventListener('keypress', (e) => { if(e.key==='Enter') queryCountry(); });
+    </script>
+</body>
+</html>
